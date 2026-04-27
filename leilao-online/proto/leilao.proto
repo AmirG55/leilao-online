@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package leilao;
+
+// ─── Mensagens ────────────────────────────────────────────
+
+message Item {
+  string id        = 1;
+  string nome      = 2;
+  string descricao = 3;
+  float  preco_min = 4;
+  float  lance_atual = 5;
+  string vencedor    = 6;
+  string estado      = 7; // "ativo", "encerrado"
+  int32  duracao_seg = 8;
+  string criador     = 9;
+}
+
+message Lance {
+  string item_id   = 1;
+  string utilizador = 2;
+  float  valor     = 3;
+}
+
+message PedidoCriarLeilao {
+  string nome       = 1;
+  string descricao  = 2;
+  float  preco_min  = 3;
+  int32  duracao_seg = 4;
+  string criador    = 5;
+}
+
+message PedidoLance {
+  string item_id    = 1;
+  string utilizador = 2;
+  float  valor      = 3;
+}
+
+message PedidoListar {
+  string filtro = 1; // "ativos", "encerrados", "todos"
+}
+
+message PedidoItem {
+  string item_id = 1;
+}
+
+message RespostaLeiloes {
+  repeated Item itens = 1;
+}
+
+message RespostaLance {
+  bool   sucesso  = 1;
+  string mensagem = 2;
+  float  novo_valor = 3;
+}
+
+message RespostaCriar {
+  bool   sucesso  = 1;
+  string item_id  = 2;
+  string mensagem = 3;
+}
+
+message RespostaItem {
+  Item item = 1;
+}
+
+// ─── Serviço gRPC ─────────────────────────────────────────
+
+service LeilaoService {
+  rpc CriarLeilao    (PedidoCriarLeilao) returns (RespostaCriar);
+  rpc FazerLance     (PedidoLance)       returns (RespostaLance);
+  rpc ListarLeiloes  (PedidoListar)      returns (RespostaLeiloes);
+  rpc ObterLeilao    (PedidoItem)        returns (RespostaItem);
+}
